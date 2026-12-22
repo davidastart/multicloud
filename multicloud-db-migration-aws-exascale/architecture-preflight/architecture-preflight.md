@@ -18,6 +18,8 @@ Estimated Time: 15 minutes
 
 2. Open **EC2**, select **Instances**, and choose your assigned source instance ID. Select **Connect**, open the **Session Manager** tab, and select **Connect**.
 
+    In Lab 201, the console showed access warnings for `ssm:GetServiceSetting` and `iam:GetInstanceProfile` while the SSM Agent was online and Session Manager still connected. Confirm your instance ID. If **Connect** is unavailable or `StartSession` fails, contact the instructor.
+
 3. Switch to the `oracle` account.
 
     ```bash
@@ -25,6 +27,8 @@ Estimated Time: 15 minutes
     sudo -iu oracle
     </copy>
     ```
+
+    ![Switch to the oracle account](./images/switch-to-oracle.jpg)
 
 4. Confirm that the command below returns `oracle`.
 
@@ -34,13 +38,17 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-5. Load your participant environment. If you open a new session later, switch to `oracle` and load the same environment again.
+    ![Confirm the operating system user](./images/confirm-oracle-user.jpg)
+
+5. Load your participant environment. The environment sets `LAB_ID` from your assignment so the logs use your seat number. If you reconnect, switch to `oracle` and load this file again.
 
     ```bash
     <copy>
     source "$HOME/AWS_ZDM_XS_LiveLab/config/AWS_ZDM_XS_lab.env"
     </copy>
     ```
+
+    ![Load the assigned environment. A fresh prompt indicates no reported errors.](./images/load-seat-environment.jpg)
 
 ## Task 2: Retrieve the Assigned Passwords
 
@@ -51,6 +59,8 @@ Estimated Time: 15 minutes
     aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "${LAB_SECRET_ID:?Reload the environment file to set LAB_SECRET_ID}" --query SecretString --output text --no-cli-pager | "$LAB_PYTHON" -m json.tool
     </copy>
     ```
+
+    ![Secrets Manager returned six fields. Only the closing brace and shell prompt are shown to protect the passwords.](./images/secrets-manager-redacted.jpg)
 
 2. Keep the output in your private session. Use the label to choose the right password at each prompt. The accounts can have different passwords.
 
@@ -69,7 +79,7 @@ Estimated Time: 15 minutes
 
 ## Task 3: Run the Preflight Script
 
-1. Run the preflight script. It saves the check output to your home directory.
+1. Run the preflight script. It saves the check output to a seat-specific file in your home directory.
 
     ```bash
     <copy>
@@ -77,50 +87,65 @@ Estimated Time: 15 minutes
     umask 077
     set -o pipefail
     bash "$HOME/AWS_ZDM_XS_LiveLab/scripts/AWS_ZDM_XS_lab1_preflight.sh" \
-      2>&1 | tee "$HOME/AWS_ZDM_XS_lab1_preflight.log"
+      2>&1 | tee "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
     </copy>
     ```
 
 2. Enter the source `SYSTEM`, target `SYSTEM`, and GoldenGate hub `oggadmin` passwords when prompted. Input is hidden. The script checks the source and target `GGADMIN` connections through the preconfigured GoldenGate aliases.
 
-3. Wait for the shell prompt and confirm the following summary. If a check fails, show the instructor the first failure and resolve it before proceeding.
+3. Wait for the shell prompt and confirm 13 passed checks, zero failures, and `LAB1_PREFLIGHT: PASS`. If a check fails, show the instructor the first failure and resolve it before proceeding.
 
-    ```text
-    Passed checks : 13
-    Failed checks : 0
-
-    LAB1_PREFLIGHT: PASS
-    ```
+    ![Preflight summary](./images/preflight-script-summary.jpg)
 
 4. Optionally, open the preflight log. Press **q** to exit.
 
     ```bash
     <copy>
-    less -S "$HOME/AWS_ZDM_XS_lab1_preflight.log"
+    less -S "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
     </copy>
     ```
 
+    ![First page of the preflight log](./images/preflight-log.jpg)
+
 ## (Optional Task) Review Detailed Validation Output
 
-These captures are from an earlier test environment. Compare their output format with your own results and check your assigned values.
+The commands below read individual sections from your seat-specific log. The screenshots show Lab 201 output. Check your own assignment and results.
 
 ### Section 1: Your Assigned Environment
 
-1. Check your Lab ID, AWS Region, source instance and private IP, source database and SID, Exascale cluster, CDB, database unique name, PDB, target alias, SCAN, PDB service, EFS identifiers, and ZDM home. Confirm `[ PASS ] ZDM executable is accessible`.
+1. Check your Lab ID, AWS Region, source instance and private IP, source database and SID, Exascale cluster, CDB, database unique name, PDB, target alias, SCAN, PDB service, EFS identifiers, and ZDM home. The six seats on a cluster share a CDB name, database unique name, and SCAN. Verify your own PDB, alias, and service and confirm `[ PASS ] ZDM executable is accessible`.
 
-    ![Preflight lists the test environment’s source, Exascale, and EFS assignments and confirms the ZDM executable is accessible.](./images/preflight-assigned-environment.png)
+    ```bash
+    <copy>
+    sed -n '/^  1[.] /,/^  2[.] /{ /^  2[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![Assigned environment](./images/preflight-assigned-environment.jpg)
 
 ### Section 2: Source and Exascale SSH Access
 
 1. Check that SSH connects as `ec2-user` on the source and `opc` on every target VM, with access to become `oracle`. Confirm source and target SSH pass with strict host-key checking. Use the reachable database VM addresses in your assignment.
 
-    ![Preflight SSH checks pass for the source instance and Exascale target VMs.](./images/preflight-ssh-access.png)
+    ```bash
+    <copy>
+    sed -n '/^  2[.] /,/^  3[.] /{ /^  3[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![SSH to source and both target nodes](./images/preflight-ssh-access.jpg)
 
 ### Section 3: Source SYSTEM Login Verification
 
 1. Confirm `CURRENT_USER=SYSTEM`, the `SOURCE19C` service, and `PASS: password-based SYSTEM login to SOURCE19C`.
 
-    ![A password-based SYSTEM session connects to the SOURCE19C listener service and passes the check.](./images/preflight-source-system-login.png)
+    ```bash
+    <copy>
+    sed -n '/^  3[.] /,/^  4[.] /{ /^  4[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![Source SYSTEM login](./images/preflight-source-system-login.jpg)
 
 ### Section 4: Source Database Readiness and Baseline
 
@@ -128,19 +153,37 @@ These captures are from an earlier test environment. Compare their output format
 
     Confirm that `FINANCE`, `GGADMIN`, and `SYSTEM` are OPEN. Record your `SOURCE_BASELINE` row count for comparison later.
 
-    ![Preflight shows source database readiness, logging settings, account status, and the baseline row count.](./images/preflight-source-database.png)
+    ```bash
+    <copy>
+    sed -n '/^  4[.] /,/^  5[.] /{ /^  5[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![Source database baseline](./images/preflight-source-database.jpg)
 
 ### Section 5: DNS and TCP Connectivity
 
 1. Check the SCAN DNS records and source-side EFS DNS resolution. Confirm the target listener and EFS port 2049 are reachable. SCAN can return multiple addresses. Keep the assigned listener setting. On the target VMs, the EFS mounts can use the assigned mount endpoint IP.
 
-    ![Preflight confirms SCAN and source EFS DNS resolution and connects to the target listener and EFS port.](./images/preflight-dns-and-tcp.png)
+    ```bash
+    <copy>
+    sed -n '/^  5[.] /,/^  6[.] /{ /^  6[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![DNS and TCP connectivity](./images/preflight-dns-and-tcp.jpg)
 
 ### Section 6: ZDM Service
 
 1. Confirm `Running: true` and `[ PASS ] ZDM service is running`. The script also prints repository paths and ports for diagnostics.
 
-    ![ZDM service status shows Running: true and a passing readiness check.](./images/preflight-zdm-service.png)
+    ```bash
+    <copy>
+    sed -n '/^  6[.] /,/^  7[.] /{ /^  7[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![ZDM service](./images/preflight-zdm-service.jpg)
 
 ### Section 7: GoldenGate Container and Exascale Connectivity
 
@@ -148,15 +191,25 @@ These captures are from an earlier test environment. Compare their output format
 
     Confirm that the target SQL output shows the assigned `CDB_NAME`, `DB_UNIQUE_NAME`, and `CON_NAME`. Check that the PDB is READ WRITE, `GGADMIN` is OPEN, the viewer grantee exists, and `TARGET_ACCOUNTS_TABLES` is zero. `FINANCE` can be a schema-only account with `AUTHENTICATION_TYPE=NONE`.
 
-    ![Preflight checks the running GoldenGate container and authenticates its source and target aliases.](./images/preflight-goldengate-aliases.png)
+    ```bash
+    <copy>
+    sed -n '/^  7[.] /,/^  8[.] /{ /^  8[.] /!p; }' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
 
-    ![Target SQL verifies the Exascale PDB identity, expected users, and absence of FINANCE.ACCOUNTS.](./images/preflight-exascale-pdb.png)
+    ![GoldenGate and target readiness](./images/preflight-goldengate-target.jpg)
 
 ### Section 8: Final Readiness Summary
 
 1. Confirm 13 passed checks, zero failed checks, and `LAB1_PREFLIGHT: PASS`. Continue to Lab 2 to check database access to shared EFS.
 
-    ![Preflight reports 13 passed checks, zero failures, and LAB1_PREFLIGHT: PASS.](./images/preflight-summary.png)
+    ```bash
+    <copy>
+    sed -n '/^  8[.] /,$p' "$HOME/AWS_ZDM_XS_seat${LAB_ID:?Load the participant environment}_lab1_preflight.log"
+    </copy>
+    ```
+
+    ![Final preflight checks](./images/preflight-summary.jpg)
 
 ## Acknowledgements
 

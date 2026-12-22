@@ -4,6 +4,8 @@
 
 You perform an online logical migration from a self-managed Oracle Database 19c on Amazon EC2 to your assigned PDB on Exadata Database Service on Exascale Infrastructure in Oracle Database@AWS.
 
+The event has 60 seats across 10 two-node Oracle RAC clusters. Each cluster runs one container database (CDB) shared by six participants. Each seat has its own pluggable database (PDB) and service. Use the PDB assigned to your Lab ID.
+
 ZDM orchestrates the migration. Data Pump exports `FINANCE.ACCOUNTS` into a dump set on shared Amazon EFS and imports it into the target PDB. GoldenGate Extract captures committed changes from source redo. Replicat applies those changes from the trail through the target PDB service.
 
 The source can accept writes during the initial load and replication. At controlled cutover, stop application writes, let GoldenGate apply the remaining changes, then validate the target before redirecting the application.

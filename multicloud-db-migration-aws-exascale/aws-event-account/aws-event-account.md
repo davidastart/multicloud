@@ -2,35 +2,37 @@
 
 ## Introduction
 
-Sign in to the temporary AWS account supplied for the event and confirm your source EC2 assignment.
+Sign in to the temporary AWS account supplied for the event and confirm your assigned source EC2 instance and target Exascale PDB.
 
 Estimated Time: 5 minutes
 
 ### Objectives
 
-- Locate your AWS event sign-in details and lab assignment.
+- Locate your AWS sign-in details and seat assignment.
 - Sign in to the AWS Management Console.
-- Confirm your AWS identity, Region, Lab ID, and source EC2 instance ID.
+- Confirm the account, Region, and assigned resources.
 
 ## Task 1: Retrieve Your AWS Event Assignment
 
-1. Open the AWS sign-in instructions and lab assignment supplied by your instructor. If the event provides **View Login Info** in LiveLabs, use it to open your reservation.
+1. Select **View Login Info** on the LiveLabs workshop page. If your instructor distributes assignments directly, open your private seat handout.
 
-2. Keep your AWS sign-in details, assigned Region, Lab ID, and source EC2 instance ID available. The AWS sign-in details are for accessing the console. You will retrieve the assigned database and GoldenGate passwords from AWS Secrets Manager in Lab 1.
+2. Find your Lab ID, IAM username, AWS console password, AWS account ID, AWS Login URL, Region, source EC2 instance ID, and target Exascale PDB and service. Use the Lab ID in your assignment to identify your seat.
+
+3. Keep your reservation available and credentials private. In Lab 1, retrieve the database and GoldenGate passwords separately on your assigned EC2 instance.
 
 ## Task 2: Sign In to the AWS Management Console
 
-1. Open the provided AWS sign-in URL in a private browser window to avoid reusing another AWS session.
+1. Open the AWS Login URL from your reservation in a private browser window. The event for labs 201–260 uses account `209197637745` in `us-east-1`. [Open the event AWS console](https://209197637745.signin.aws.amazon.com/console?region=us-east-1).
 
-2. Follow the event’s sign-in instructions. If the event supplied an IAM user, enter the provided account ID or alias if prompted, then enter the assigned IAM user name and AWS console password.
+2. Choose **IAM user** if prompted. Enter the assigned AWS account ID if requested, followed by your IAM username and AWS console password.
 
 ## Task 3: Confirm the Account and Region
 
-1. Open the AWS console account menu and confirm that the signed-in account and identity match your assignment.
+1. Open the AWS console account menu. Confirm that it shows your assigned IAM username and account `209197637745` for labs 201–260.
 
-2. Use the Region selector to select the Region supplied for your event.
+2. For labs 201–260, select **US East (N. Virginia)** (`us-east-1)) in the Region selector. Use the Region in your reservation for any other deployment.
 
-3. Keep the console open and continue to Lab 1 to connect to the assigned EC2 instance through Session Manager.
+3. Match the EC2 instance ID in your reservation before connecting through Session Manager in Lab 1. The console can show other participants’ resources. Use only your assigned instance, files, credentials, jobs, and target PDB.
 
 ## Acknowledgements
 

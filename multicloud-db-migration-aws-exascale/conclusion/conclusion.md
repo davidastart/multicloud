@@ -37,11 +37,11 @@ The event uses preconfigured resources. For your own deployment, generate an ass
 
 1. **Plan the migration.** Identify the source database, target CDB and PDB, schema objects, change rate, and cutover window. Check version compatibility and online logical migration prerequisites in the ZDM migration guide.
 
-2. **Provision the infrastructure.** Prepare the source EC2 instance, ZDM service host, GoldenGate deployment, and EFS. Provision an Exascale storage vault, VM cluster, database home, CDB, and PDB. Configure private VPC and ODB network peering, routing, DNS, security groups, and target network security rules.
+2. **Provision the infrastructure.** Prepare the source EC2 instance, ZDM service host, GoldenGate deployment, and EFS. To reproduce the event layout, provision an Exascale storage vault, a two-node RAC VM cluster, a database home, and one CDB with six PDBs for each group of six seats. Configure private VPC and ODB network peering, routing, DNS, security groups, and target network security rules.
 
 3. **Prepare ZDM and the source.** Configure the required logging and migration accounts. Verify SSH authentication and the required sudo commands on the source and target hosts.
 
-4. **Verify the target and GoldenGate connections.** Obtain the PDB’s SCAN and service name. Test an authenticated session over the assigned listener and confirm the CDB and PDB identity. Configure and verify both GoldenGate credential aliases.
+4. **Verify the target and GoldenGate connections.** Use the cluster SCAN and the service name of the assigned PDB. Test an authenticated session over the assigned listener and confirm the CDB and PDB identity. Configure and verify both GoldenGate credential aliases.
 
 5. **Test EFS access in both directions.** Mount shared staging on the source and every target RAC node that can run the import. Configure Data Pump directory objects and grants. Verify that the target Oracle process can read a dump created by the source, including when the operating system user IDs differ.
 
@@ -52,4 +52,4 @@ The event uses preconfigured resources. For your own deployment, generate an ass
 ## Acknowledgements
 
 - **Author** - Vineet Agarwal, Senior Principal Solutions Architect, OCI Multicloud
-- **Participant HTML last updated** - Arnab Saha and Vineet Agarwal, September 30, 2026
+- **Original participant guide updated by** - Arnab Saha and Vineet Agarwal, September 30, 2026

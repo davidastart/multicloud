@@ -23,6 +23,8 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
+    ![Migration scope and response settings](./images/response-file-settings.jpg)
+
 2. Confirm these settings:
 
     | Setting | Expected value |
@@ -43,17 +45,21 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
+    ![Response validation](./images/response-validation.jpg)
+
     Confirm `ZDM_RESPONSE_VALID`. Review the export and import directory names and paths, TCP listener and service, and the `FINANCE_TS` to `USERS` tablespace remap if those assigned tablespaces differ.
 
 ## Task 2: Confirm the Target PDB
 
-1. Check that the configured target alias resolves. The command should report `OK`.
+1. Check that the configured target alias resolves. Confirm that the command reports `OK` and the service matches your assigned PDB.
 
     ```bash
     <copy>
     tnsping "$TARGET_ALIAS"
     </copy>
     ```
+
+    ![Target listener check](./images/target-listener.jpg)
 
 2. Connect using the target `SYSTEM` password when prompted.
 
@@ -63,11 +69,24 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
+    ![Target SQL session](./images/target-sql-session.jpg)
+
 3. At the target `SQL>` prompt, check the target identity, replication setting, users, and table state.
 
     ```sql
     <copy>
-    SET LINESIZE 220 PAGESIZE 100
+    SET LINESIZE 100 PAGESIZE 100
+    SET TAB OFF
+    COLUMN cdb_name FORMAT A16
+    COLUMN db_unique_name FORMAT A30
+    COLUMN pdb_name FORMAT A24
+    COLUMN name FORMAT A34
+    COLUMN open_mode FORMAT A12
+    COLUMN username FORMAT A20
+    COLUMN account_status FORMAT A32
+    COLUMN authentication_type FORMAT A20
+    COLUMN owner FORMAT A15
+    COLUMN table_name FORMAT A24
     SELECT SYS_CONTEXT('USERENV','CDB_NAME') CDB_NAME,
            SYS_CONTEXT('USERENV','DB_UNIQUE_NAME') DB_UNIQUE_NAME,
            SYS_CONTEXT('USERENV','CON_NAME') PDB_NAME FROM dual;
@@ -80,6 +99,8 @@ Estimated Time: 20 minutes
     EXIT
     </copy>
     ```
+
+    ![Target identity, accounts and empty table check · Lab201 results reformatted for terminal display.](./images/target-readiness.jpg)
 
     Confirm that the CDB name, database unique name, and PDB match your assignment. Check that the PDB is READ WRITE, GoldenGate replication is TRUE, `GGADMIN` is OPEN, and the `FINANCE` schema and `ACCOUNTS_VIEWER` grantee exist. The `FINANCE` schema can use NO AUTHENTICATION.
 
@@ -95,7 +116,9 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
-2. Submit evaluation once. Enter the five assigned passwords at the prompts, in the order ZDM requests them.
+    ![Job inventory before evaluation](./images/evaluation-job-inventory.jpg)
+
+2. Submit evaluation once. Enter the assigned source `SYSTEM`, source `GGADMIN`, target `SYSTEM`, target `GGADMIN`, and GoldenGate hub `oggadmin` passwords at the prompts.
 
     ```bash
     <copy>
@@ -116,41 +139,60 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
-    Example prompts and scheduling message:
+    ![Evaluation submission](./images/evaluation-submission.jpg)
 
-    ```text
-    Enter source database administrative user "SYSTEM" password:
-    Enter source database administrative user "GGADMIN" password:
-    Enter target database administrative user "SYSTEM" password:
-    Enter target database administrative user "GGADMIN" password:
-    Enter Oracle GoldenGate hub administrative user "oggadmin" password:
-    Operation "zdmcli migrate database" scheduled with the job ID "[EVAL_ID]".
-    ```
-
-3. Replace the placeholder with the returned evaluation ID and query that job. Keep a record of the ID for Lab 4 and for reconnecting.
+3. Replace the placeholder with the evaluation ID printed by ZDM. Keep that ID for Lab 4 and for reconnecting. The command displays the status and phase list and saves the full report at `$HOME/AWS_ZDM_XS_job-${EVAL_JOB_ID}-latest.txt`.
 
     ```bash
     <copy>
+    umask 077
+    set -o pipefail
     export EVAL_JOB_ID="REPLACE_WITH_RETURNED_EVALUATION_ID"
-    "$ZDMCLI" query job -jobid "$EVAL_JOB_ID"
+    "$ZDMCLI" query job -jobid "$EVAL_JOB_ID" \
+      | tee "$HOME/AWS_ZDM_XS_job-${EVAL_JOB_ID}-latest.txt" \
+      | awk '/^Current status:|^Current Phase:|^ZDM_[[:alnum:]_]+[[:space:]]+[.]+[[:space:]]/'
     </copy>
     ```
 
-4. Repeat the query until the job reports `SUCCEEDED`, or use the following loop to check every 30 seconds. Press **Ctrl+C** to exit the loop when the job reaches a terminal state. ZDM continues independently of the loop.
+    ![First evaluation query](./images/evaluation-first-query.jpg)
+
+4. Monitor your evaluation every 30 seconds. The loop stops at a terminal job status or a pause. Press **Ctrl+C** to exit the loop early while ZDM continues the job.
 
     ```bash
     <copy>
+    umask 077
+    set -o pipefail
     while true; do
-      "$ZDMCLI" query job -jobid "$EVAL_JOB_ID" || break
-      printf '\nOn SUCCEEDED or FAILED press Ctrl+C; refresh in 30 seconds.\n'
+      "$ZDMCLI" query job -jobid "$EVAL_JOB_ID" \
+        | tee "$HOME/AWS_ZDM_XS_job-${EVAL_JOB_ID}-latest.txt" \
+        | awk '/^Current status:|^Current Phase:|^ZDM_[[:alnum:]_]+[[:space:]]+[.]+[[:space:]]/' || break
+      grep -Eq '^Current status:[[:space:]]*(SUCCEEDED|FAILED|PAUSED|ABORTED|TERMINATED)[[:space:]]*$' "$HOME/AWS_ZDM_XS_job-${EVAL_JOB_ID}-latest.txt" && break
       sleep 30
     done
     </copy>
     ```
 
-5. Review the completed phases, CPAT findings, and the excluded-object report. Confirm that `FINANCE.ACCOUNTS` remains in scope, and save your result paths. If evaluation fails, investigate the first failed phase before continuing.
+    ![Evaluation monitor](./images/evaluation-monitor.jpg)
 
-    After reconnecting, reload the participant environment and restore your recorded `EVAL_JOB_ID` before querying the existing job.
+5. Confirm the selected evaluation reached `SUCCEEDED`. If you reconnected, reload the participant environment and restore your recorded `EVAL_JOB_ID` first.
+
+    ```bash
+    <copy>
+    umask 077
+    set -o pipefail
+    "$ZDMCLI" query job -jobid "$EVAL_JOB_ID" \
+      | tee "$HOME/AWS_ZDM_XS_job-${EVAL_JOB_ID}-latest.txt" \
+      | awk '/^Current status:|^Current Phase:|^ZDM_[[:alnum:]_]+[[:space:]]+[.]+[[:space:]]/'
+    </copy>
+    ```
+
+    ![Final evaluation result](./images/evaluation-succeeded.jpg)
+
+6. In the saved evaluation report, find the **Result file** path and open it. Search for **Schemas Analyzed** to review the Cloud Premigration Advisor Tool (CPAT) findings. Review the excluded-objects file separately and confirm that `FINANCE.ACCOUNTS` remains in scope. Record the actual report paths. If the job fails, investigate the first failed phase with the instructor before proceeding.
+
+    The Lab 201 evaluation reported a finding about object creation privileges. The prepared target grants `FINANCE` `CREATE TABLE` and a tablespace quota. Review any findings for your seat and verify that the import completes in Lab 4. The saved job result is useful if the temporary CPAT JSON file is gone after cleanup.
+
+    ![CPAT reviewed FINANCE. The source privilege finding required review.](./images/cpat-source-privilege-finding.jpg)
 
 ## Acknowledgements
 

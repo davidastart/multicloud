@@ -18,7 +18,7 @@ Estimated Time: 90 minutes for the workshop, excluding instructor provisioning. 
 
 ### Prerequisites and Responsibilities
 
-Your instructor prepares the EC2 source, Exascale target PDB, EFS mounts, GoldenGate deployment, and SSH access. Obtain your Lab ID, AWS sign-in details, Region, and source EC2 instance ID before starting. On the assigned host, switch to the `oracle` account and follow Lab 1 to retrieve the database and GoldenGate passwords from AWS Secrets Manager.
+Your instructor prepares the EC2 source, Exascale target PDB, EFS mounts, GoldenGate deployment, and SSH access. Obtain your Lab ID, AWS sign-in details, Region, source EC2 instance ID, and target PDB and service from your reservation before starting. On the assigned host, switch to the `oracle` account and follow Lab 1 to retrieve the database and GoldenGate passwords from AWS Secrets Manager.
 
 The instructor-installed runtime uses `$HOME/AWS_ZDM_XS_LiveLab/config/AWS_ZDM_XS_lab.env` and the generated response file identified by `$ZDM_RESPONSE_FILE`. The source service is `SOURCE19C`, and the migration scope is `FINANCE.ACCOUNTS`.
 
